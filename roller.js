@@ -12,8 +12,11 @@ function finish(type){
  float rim=stripe(r.z+.72,.14);
  vec3 c=vec3(.087,.083,.101)+vec3(.46,.45,.5)*(.62*light+.60*rim+.32*stripe(r.y-.74,.2)*stripe(r.x,.8)+.22*edge+.7*stripe(r.y+.85,.15)*stripe(r.x,.6));
  c+=.07*max(n.y,0.);
- if(${type}==0 && abs(n.x)>.84 && abs(n.y)<.22) c*=.47;
- if(${type}==1){
+ if(${type}==0 && abs(n.x)>.84 && abs(n.y)<.22) c*=.35;
+ if(${type}==0 && abs(P.x)>1.24 && abs(P.y)<1.02){
+    c += vec3(.32,.315,.35)*stripe(P.z-.59,.20)*stripe(P.y,.96);
+  }
+  if(${type}==1){
  float h=n.y-.17*v.y;
  float s=stripe(h-.052,.094);
  float b=stripe(h-.58,.117);

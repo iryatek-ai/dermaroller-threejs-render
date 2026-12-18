@@ -29,9 +29,10 @@ const portrait=makePortrait(tex),macro=makeMacro(tex);
 const buffer=()=>new T.WebGLRenderTarget(464,848,{samples:4});
 const faceTex=buffer(),microTex=buffer();
 const post=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2);
-const uni={f:{value:0},macro:{value:microTex.texture},product:{value:faceTex.texture},blend:{value:0},blur:{value:0}};
+const overlay=buffer();
+const uni={over:{value:overlay.texture},f:{value:0},macro:{value:microTex.texture},product:{value:faceTex.texture},blend:{value:0},blur:{value:0}};
 mesh(post,new T.PlaneGeometry(2,2),mat(`
- uniform sampler2D macro,product;
+ uniform sampler2D macro,product,over;
  uniform float f,blend,blur;
  varying vec2 U;
  vec3 micro(){
@@ -58,6 +59,11 @@ mesh(post,new T.PlaneGeometry(2,2),mat(`
     }
    }
    if(blend>0.)col=mix(col,micro(),blend);
+   if(f>760.){
+     vec4 roll=vec4(0.);
+     for(int i=-3;i<=3;i++)roll+=texture2D(over,U+vec2(.00062,.00073)*float(i))/7.;
+     col=col*(1.-roll.a)+roll.rgb;
+   }
    gl_FragColor=vec4(col,1.);
  }`,uni,`varying vec2 U;void main(){U=uv;gl_Position=vec4(position.xy,0.,1.);}`));
 function draw(frame,cc=true){
@@ -72,9 +78,10 @@ function draw(frame,cc=true){
  if(b>0){
   macro.update(f);renderer.setRenderTarget(microTex);renderer.clear();renderer.render(macro.scene,macro.camera)
  }
+ if(f>760){renderer.setRenderTarget(overlay);renderer.setClearColor(0,0);renderer.clear();renderer.render(tool,camera)}
  uni.f.value=f;uni.blend.value=b;uni.blur.value=keys(f,[[170,1.04],[455,1.14],[485,1.06],[509,.53],[535,.16],[580,.05],[623,.12],[660,.30],[700,0]])[0];
  renderer.setRenderTarget(null);renderer.clear();renderer.render(post,ortho);
- if(f>760){renderer.clearDepth();renderer.render(tool,camera)}
+ 
  ctx.drawImage(renderer.domElement,0,0);
  if(cc)captions(ctx,f);
 }

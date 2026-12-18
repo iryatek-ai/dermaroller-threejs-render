@@ -34,22 +34,23 @@ export function makePortrait(tex){
  c=mix(c,fill,mask);
  if(p.y>782.) c=mix(c,lower,m(782.,873.,p.y));
  vec2 d=(screen-roller.xy)/roller.z;
- c*=1.-vec3(.49,.69,.65)*exp(-dot((d+vec2(.55,.02))*vec2(.74,.87),(d+vec2(.55,.02))*vec2(.74,.87)))*m(101.,133.,f);
+ c*=1.-vec3(.57,.78,.70)*exp(-dot((d+vec2(.55,.02))*vec2(.74,.87),(d+vec2(.55,.02))*vec2(.74,.87)))*m(93.,128.,f);
  float earX=(f-85.)*29.;
  vec2 ea=(screen+vec2(earX,0.))/vec2(464.,191.);
- c=mix(c,sampleAt(temple,ea),(1.-m(.45,1.,ea.y))*(1.-m(88.,95.,f))*m(76.,85.,f));
- if(f>84.&&f<112.) c=mix(skinSample,c,m(85.,111.,f));
+ if(f>=74.&&f<112.) c=mix(skinSample,c,m(87.,111.,f));
+ c=mix(c,sampleAt(temple,ea),(1.-m(.45,1.,ea.y))*(1.-m(88.,95.,f))*m(80.,85.,f));
+
  if(f<85.){
   float n=m(1.,53.,f);
   vec2 q=(screen-vec2(230.,424.))/(1.+.17*n)+vec2(230.-115.*n,424.+47.*n);
-  q+=vec2(m(40.,82.,f)*496.,-m(52.,78.,f)*169.);
+  q+=vec2(m(49.,82.,f)*496.,-m(47.,72.,f)*248.);
   vec3 bg=sampleAt(neck,q/vec2(464.,540.));
   vec3 sky=mix(vec3(.95,.946,.917),vec3(.445,.565,.741),m(193.,442.,length(screen-vec2(231.,412.))));
   float bound=419.-.00146*pow(max(screen.y-382.,0.),2.)+n*142.-m(53.,84.,f)*1050.;
   sky=mix(sky,vec3(.891,.645,.53),m(bound-8.,bound+5.,screen.x));
   sky=mix(sky,vec3(.125,.075,.069),(1.-m(140.,330.,screen.y))*m(58.,77.,f));
-  bg=mix(bg,sky,m(235.,321.,q.y));
-  c=mix(bg,c,m(75.,85.,f));
+  bg=mix(bg,sky,m(215.,320.,q.y));
+  c=mix(bg,c,m(79.,85.,f));
  }
  if(f>760.){
   vec3 grain=sampleAt(tissue,screen/300.);

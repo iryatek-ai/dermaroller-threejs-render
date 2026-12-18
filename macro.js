@@ -21,20 +21,20 @@ const surfaceFS=`
  vec2 uv=p*.168;
  vec3 n=texture2D(tissue,uv).rgb*.66+texture2D(tissue,uv.yx*2.7+.23).rgb*.34;
  float noise=n.g-.68;
- float high=texture2D(tissue,uv*5.3).g-.68;
- vec3 c=vec3(.817,.646,.579)+vec3(.88,.96,1.)*noise+high*.31;
+ float high=texture2D(tissue,uv*3.1).g-.68;
+ vec3 c=vec3(.817,.646,.579)+vec3(.88,.96,1.)*noise+high*(.21+.53*smoothstep(650.,716.,f));
  c+=.12*smoothstep(.19,.42,noise+.6*high);
- c+=vec3(.023,.011,.008)*smoothstep(630.,700.,f);
- c+=vec3(.112,-.049,-.043)*red;
+ c+=vec3(.011,.005,.006)*smoothstep(630.,700.,f);
+ c+=vec3(.107,-.048,-.035)*red+vec3(.046,-.057,-.012)*exp(-abs(p.y-front)*.32);
  float lip=exp(-pow(abs(r-.242)/.059,2.))*openH*treatment;
  c+=vec3(.153,.201,.198)*lip;
  if(z<-.001){
-    float depth=1.-exp(10.*z);
+    float depth=1.-exp((8.+6.*hot)*z);
     vec3 inner=mix(vec3(.12,.03,.025),vec3(.26,.018,.033),smoothstep(.10,.31,-z));
-    inner+=vec3(.57,.215,.239)*hot;
+    inner+=vec3(.67,.185,.217)*hot+vec3(.20,.155,.137)*smoothstep(504.,536.,f);
     c=mix(c,inner,depth);
  }
- float shade=exp(-pow(abs(p.y-front)/1.53,2.))*(1.-smoothstep(4.1,5.1,abs(p.x)));
+ float shade=(1.-smoothstep(224.,236.,f))*exp(-pow(abs(p.y-front)/1.53,2.))*(1.-smoothstep(4.1,5.1,abs(p.x)));
  c*=1.-shade*vec3(.46,.69,.67);
  float ao=exp(-dot(d+vec2(.05,.022),d+vec2(.05,.022))*11.);
  c*=1.-.28*ao*treatment*smoothstep(530.,568.,f)*(1.-smoothstep(741.,777.,f));
@@ -47,7 +47,7 @@ const patchVS=`
  uniform float f,front; varying vec3 P;
  void main(){
  vec3 center=instanceMatrix[3].xyz;
- float openH=(1.-smoothstep(547.,580.,f))*smoothstep(front-.1,front+.12,-center.y);
+ float openH=(1.-smoothstep(539.,566.,f))*smoothstep(front-.1,front+.12,-center.y);
  vec3 a=position;
  if(length(a.xy)<.47)a.xy*=openH;
  a.z*=openH;
@@ -61,9 +61,9 @@ const beadsVS=`
  varying float shade;
  void main(){
  float wave=f-center.x*8.;
- float start=smoothstep(622.,638.,wave-(1.-axis.z)*8.);
+ float start=smoothstep(621.,635.,wave-(1.-axis.z)*8.);
  float finish=1.-smoothstep(736.,774.,f+center.x*2.+6.*sin(dot(center.xy,vec2(4.7,1.74))));
- float size=finish*(.80+.20*start);
+ float size=finish*(.92+.08*start);
  vec3 anchor=center+vec3(0,0,.24*finish)+axis*.251*size;
  vec4 mv=modelViewMatrix*vec4(anchor,1.);
  coord=position.xy;
@@ -90,7 +90,7 @@ function cells(scene,uni,locations){
  vec3 center=instanceMatrix[3].xyz;
  float wave=f-center.x*8.;
  float radius=(.162+.09*smoothstep(532.,578.,f))*(1.-smoothstep(629.,643.,wave));
- float h=-.54+.78*smoothstep(497.,563.,f);
+ float h=-.55+.79*smoothstep(498.,562.,f);
  vec3 a=position;
  a*=1.+.031*sin(6.*a.x+f*.08)*cos(5.*a.y)*sin(3.*a.z+f*.04);
  P=center+vec3(0.,0.,h)+a*radius;
@@ -116,7 +116,7 @@ function cells(scene,uni,locations){
  float r=dot(coord,coord);if(r>1.) discard;
  vec3 normal=vec3(coord,sqrt(1.-r));
  float glint=pow(max(dot(normal,normalize(vec3(-.3,.44,1.))),0.),14.);
- vec3 col=mix(vec3(.71,.275,.173),vec3(1.,.618,.382),shade);
+ vec3 col=mix(vec3(.675,.244,.16),vec3(1.,.644,.46),shade);
  col*=.83+.18*normal.z+.121*normal.y;
  col+=vec3(.23,.32,.28)*glint;
  gl_FragColor=vec4(col,1.);
@@ -146,11 +146,11 @@ export function makeMacro(tex){
  const roll=createRoller(false);scene.add(roll.root);roll.root.scale.setScalar(4.5);
  return {scene,camera,update(f){
    const [scale,sine,angle,x,y]=keys(f,path);
-   const elev=Math.acos(sine);
+   const elev=Math.acos(sine),focal=1100+144*ease(343,417,f)*(1-ease(460,490,f)); camera.fov=2*Math.atan(424/focal)/rad;camera.updateProjectionMatrix();
    camera.rotation.set(elev,0,angle*rad,'ZXY');
-   camera.position.set(0,0,1100/scale).applyQuaternion(camera.quaternion).add(new T.Vector3(x,-y,0));
+   camera.position.set(0,0,focal/scale).applyQuaternion(camera.quaternion).add(new T.Vector3(x,-y,0));
    anim(f);
-   const front=keys(f,[[171,-.15],[185,-1],[195,-2.62],[210,-5.24],[225,-9.6],[250,-17],[310,-32]])[0];
+   const front=keys(f,[[171,-.75],[185,-1.92],[195,-3.92],[210,-8.4],[218,-12],[225,-18],[250,-35],[310,-55]])[0];
    uni.f.value=f;uni.front.value=front;
    roll.root.visible=f<255;roll.root.position.set(0,-front,4.53);roll.drum.rotation.x=front/4.5;
  }}
