@@ -10,13 +10,14 @@ function finish(type){
  float edge=pow(1.-abs(dot(n,v)),3.);
  float light=stripe(r.x+.7,.15)*stripe(r.y-.3,.6)+stripe(r.x-.78,.18)*stripe(r.y-.05,.65);
  float rim=stripe(r.z+.72,.14);
- vec3 c=vec3(.087,.083,.101)+vec3(.46,.45,.5)*(.62*light+.48*rim+.32*stripe(r.y-.74,.2)*stripe(r.x,.8)+.22*edge+.7*stripe(r.y+.85,.15)*stripe(r.x,.6));
+ vec3 c=vec3(.087,.083,.101)+vec3(.46,.45,.5)*(.62*light+.60*rim+.32*stripe(r.y-.74,.2)*stripe(r.x,.8)+.22*edge+.7*stripe(r.y+.85,.15)*stripe(r.x,.6));
  c+=.07*max(n.y,0.);
+ if(${type}==0 && abs(n.x)>.84 && abs(n.y)<.22) c*=.47;
  if(${type}==1){
  float h=n.y-.17*v.y;
  float s=stripe(h-.052,.094);
- float b=stripe(h-.58,.196);
- float k=.31+.55*s+.41*b+.28*stripe(h-.25,.36)+.18*stripe(h+.16,.17);
+ float b=stripe(h-.58,.117);
+ float k=.31+.55*s+.52*b+.20*stripe(h-.25,.28)+.18*stripe(h+.16,.17);
  c=vec3(.91,.001,.63)*k+vec3(.07,.24,.14)*s+vec3(.10,.08,.105)*b;
  c+=stripe(h-.055,.035)*vec3(.21,.31,.26);
  c*=.93+.07*cos(28.274*P.x);
@@ -60,20 +61,20 @@ export function createRoller(full=true){
  function section(t,h){
    let [w,d]=keys(h,widths),x=w*Math.sin(t),z=d*Math.sign(Math.cos(t))*Math.pow(Math.abs(Math.cos(t)),.62);
    const r=Math.hypot(x,h-2.51);
-   if(z>0)z+=.054*Math.exp(-(((r-1.11)/.081)**2))-.113*ease(1.11,.86,r);
+   if(z>0)z+=.042*Math.exp(-(((r-1.11)/.145)**2))-.113*ease(1.11,.86,r);
    return [x,-h-.07*ease(1.72,1.24,h)+.13*Math.exp(-((x/.66)**2))*ease(1.74,1.24,h),z];
  }
- const grip=grid(144,178,(u,v)=>section(u*2*Math.PI,1.24+12.72*(.26*v+.74*v**3)));
+ const grip=grid(144,300,(u,v)=>section(u*2*Math.PI,1.24+12.72*(.26*v+.74*v**3)));
  mesh(root,grip,black);
  mesh(root,grid(112,16,(u,v)=>{
    const t=Math.asin(2*u-1),[x,y,z]=section(t,1.24);
    return [x,y+.055*Math.sin(Math.PI*v),z*(2*v-1)]
  }),black);
  for(let s of [-1,1]){
-  const rail=new T.CatmullRomCurve3([[1.46,.14,0],[1.52,-.03,0],[1.575,-.49,0],[1.579,-1.23,0],[1.515,-1.7,0],[1.335,-2.16,0],[1.02,-2.84,0]].map(([x,y,z])=>new T.Vector3(s*x,y,z)));
+  const rail=new T.CatmullRomCurve3([[1.46,.24,0],[1.52,-.03,0],[1.575,-.49,0],[1.579,-1.23,0],[1.515,-1.7,0],[1.335,-2.16,0],[1.02,-2.84,0]].map(([x,y,z])=>new T.Vector3(s*x,y,z)));
   mesh(root,grid(32,85,(u,v)=>{
     const p=rail.getPoint(v),q=rail.getTangent(v),a=u*2*Math.PI;
-    const r=(.156+.026*Math.sin(Math.PI*v)-.103*ease(.62,1,v))*Math.sqrt(1-(1-Math.min(1,v*15))**2);
+    const r=(.156+.026*Math.sin(Math.PI*v)-.103*ease(.62,1,v))*Math.sqrt(1-(1-Math.min(1,v*10))**2);
     return [p.x-r*q.y*Math.cos(a),p.y+r*q.x*Math.cos(a),r*Math.sin(a)*1.12]
   }),black)
  }
@@ -86,7 +87,7 @@ export function createRoller(full=true){
 }
 // Screen-space anchor, local projected radius, three Euler angles
 const poses=[
- [0,241,426,83,-1,-1,0],[8,239,420,87,0,-6,0],[15,235,414,100,1,-10,0],[20,230,411,116,1,-13,0],[25,220,413,136,1,-14,0],[30,209,419,163,1,-15,0],[35,197,421,195,0,-16,0],[40,185,426,225,0,-19,0],[45,174,435,254,0,-21,0],[50,167,441,279,0,-24,0],[55,161,443,286,0,-25,0],[63,164,441,282,0,-25,0],[70,176,437,269,0,-25,0],[75,186,435,249,0,-26,0],[85,201,432,207,1,-26,0],[95,215,428,162,3,-27,0],[110,227,423,116,6,-27,1],[125,233,419,87,8,-27,1],[145,238,417,66,9,-26,1],[160,240,416,58.4,8,-25,1],[173,240,415,54.8,6,-24,1],[185,240,414,53,5,-24,1]
+ [0,241,426,83,-1,-1,0],[8,239,420,87,0,-6,0],[15,235,414,100,1,-10,0],[20,230,411,116,1,-13,0],[25,220,413,136,1,-14,0],[30,209,419,163,1,-15,0],[35,197,421,195,0,-16,0],[40,185,426,225,0,-19,0],[45,174,435,254,0,-21,0],[50,141,441,280,0,-28,0],[55,128,443,292,0,-30,0],[63,133,441,287,0,-30,0],[70,151,437,269,0,-28,0],[75,166,435,249,0,-28,0],[85,201,432,207,1,-26,0],[95,215,428,162,3,-27,0],[110,227,423,116,6,-27,1],[125,233,419,87,8,-27,1],[145,238,417,66,9,-26,1],[160,240,416,58.4,8,-25,1],[173,240,415,54.8,6,-24,1],[185,240,414,53,5,-24,1]
 ];
 export function productPose(f,model,camera){
  let [x,y,r,roll,yaw,pitch]=keys(f,poses);

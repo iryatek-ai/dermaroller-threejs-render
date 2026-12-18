@@ -25,12 +25,12 @@ const surfaceFS=`
  vec3 c=vec3(.817,.646,.579)+vec3(.88,.96,1.)*noise+high*.31;
  c+=.12*smoothstep(.19,.42,noise+.6*high);
  c+=vec3(.023,.011,.008)*smoothstep(630.,700.,f);
- c+=vec3(.125,-.072,-.056)*red;
+ c+=vec3(.112,-.049,-.043)*red;
  float lip=exp(-pow(abs(r-.242)/.059,2.))*openH*treatment;
- c+=vec3(.20,.246,.242)*lip;
+ c+=vec3(.153,.201,.198)*lip;
  if(z<-.001){
-    float depth=1.-exp(16.*z);
-    vec3 inner=mix(vec3(.12,.03,.025),vec3(.39,.028,.052),smoothstep(.10,.31,-z));
+    float depth=1.-exp(10.*z);
+    vec3 inner=mix(vec3(.12,.03,.025),vec3(.26,.018,.033),smoothstep(.10,.31,-z));
     inner+=vec3(.57,.215,.239)*hot;
     c=mix(c,inner,depth);
  }
@@ -40,7 +40,7 @@ const surfaceFS=`
  c*=1.-.28*ao*treatment*smoothstep(530.,568.,f)*(1.-smoothstep(741.,777.,f));
  float dist=length(P.xy);
  c=mix(c,vec3(.897,.746,.669),smoothstep(11.,45.,dist));
- c=mix(c,vec3(.58,.68,.817),smoothstep(65.,72.,dist));
+ c=mix(c,vec3(.58,.68,.817),smoothstep(125.,149.,dist));
  gl_FragColor=vec4(c,1.);
  }`;
 const patchVS=`
@@ -60,15 +60,15 @@ const beadsVS=`
  varying vec2 coord;
  varying float shade;
  void main(){
- float wave=f+center.x*8.;
+ float wave=f-center.x*8.;
  float start=smoothstep(622.,638.,wave-(1.-axis.z)*8.);
  float finish=1.-smoothstep(736.,774.,f+center.x*2.+6.*sin(dot(center.xy,vec2(4.7,1.74))));
- float size=start*finish;
- vec3 anchor=center+vec3(0,0,.24*finish)+axis*.244*size;
+ float size=finish*(.80+.20*start);
+ vec3 anchor=center+vec3(0,0,.24*finish)+axis*.251*size;
  vec4 mv=modelViewMatrix*vec4(anchor,1.);
  coord=position.xy;
- shade=(.50+.5*dot(axis,vec3(.54,.18,.82)));
- mv.xy+=coord*.043*size;
+ shade=(.50+.5*dot(axis,vec3(-.72,.24,.63)));
+ mv.xy+=coord*.042*size*start;
  gl_Position=projectionMatrix*mv;
  }`;
 function cells(scene,uni,locations){
@@ -88,9 +88,9 @@ function cells(scene,uni,locations){
  uniform float f;
  void main(){
  vec3 center=instanceMatrix[3].xyz;
- float wave=f+center.x*8.;
+ float wave=f-center.x*8.;
  float radius=(.162+.09*smoothstep(532.,578.,f))*(1.-smoothstep(629.,643.,wave));
- float h=-.44+.68*smoothstep(497.,565.,f);
+ float h=-.54+.78*smoothstep(497.,563.,f);
  vec3 a=position;
  a*=1.+.031*sin(6.*a.x+f*.08)*cos(5.*a.y)*sin(3.*a.z+f*.04);
  P=center+vec3(0.,0.,h)+a*radius;
@@ -116,7 +116,7 @@ function cells(scene,uni,locations){
  float r=dot(coord,coord);if(r>1.) discard;
  vec3 normal=vec3(coord,sqrt(1.-r));
  float glint=pow(max(dot(normal,normalize(vec3(-.3,.44,1.))),0.),14.);
- vec3 col=mix(vec3(.71,.275,.173),vec3(1.,.645,.419),shade);
+ vec3 col=mix(vec3(.71,.275,.173),vec3(1.,.618,.382),shade);
  col*=.83+.18*normal.z+.121*normal.y;
  col+=vec3(.23,.32,.28)*glint;
  gl_FragColor=vec4(col,1.);
@@ -147,7 +147,7 @@ export function makeMacro(tex){
  return {scene,camera,update(f){
    const [scale,sine,angle,x,y]=keys(f,path);
    const elev=Math.acos(sine);
-   camera.rotation.set(-elev,0,angle*rad,'ZXY');
+   camera.rotation.set(elev,0,angle*rad,'ZXY');
    camera.position.set(0,0,1100/scale).applyQuaternion(camera.quaternion).add(new T.Vector3(x,-y,0));
    anim(f);
    const front=keys(f,[[171,-.15],[185,-1],[195,-2.62],[210,-5.24],[225,-9.6],[250,-17],[310,-32]])[0];

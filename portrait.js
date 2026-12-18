@@ -22,32 +22,34 @@ export function makePortrait(tex){
  vec2 p=vec2(P.x+232.,424.-P.y),uv=p/vec2(464,848);
  vec3 c=sampleAt(portrait,uv);
  vec2 noiseUV=p/vec2(367.,192.);
- vec3 skinSample=sampleAt(cheek,noiseUV);
- vec3 fill=vec3(.864,.58,.464)+.28*(skinSample-vec3(.88,.59,.48));
+ vec3 skinSample=sampleAt(cheek,noiseUV+vec2(.09,.18));
+ vec3 fill=vec3(.832,.55,.429)+.74*(skinSample-vec3(.88,.59,.48));
  fill+=.036*cos((p.x-210.)*.011)+.018*cos(p.y*.026);
  float chin=790.-.00072*(p.x-390.)*(p.x-390.);
  vec3 lower=mix(vec3(.58,.379,.313),vec3(.745,.51,.415),m(700.,890.,p.y));
  lower=mix(lower,vec3(.56,.66,.79),m(308.,318.,p.x));
  fill=mix(fill,lower,m(chin-3.,chin+2.,p.y));
- float mask=m(94.,105.,p.x)*(1.-m(352.,371.,p.x))*m(310.,321.,p.y);
- mask=max(mask,m(86.,100.,p.x)*(1.-m(365.,380.,p.x))*m(619.,631.,p.y)*(1.-m(690.,701.,p.y)));
+ float mask=m(35.,104.,p.x)*(1.-m(353.,433.,p.x))*m(252.,320.,p.y);
+ mask=max(mask,m(45.,100.,p.x)*(1.-m(367.,427.,p.x))*m(591.,631.,p.y)*(1.-m(690.,724.,p.y)));
  c=mix(c,fill,mask);
- if(p.y>832.) c=mix(c,lower,m(832.,848.,p.y));
+ if(p.y>782.) c=mix(c,lower,m(782.,873.,p.y));
  vec2 d=(screen-roller.xy)/roller.z;
  c*=1.-vec3(.49,.69,.65)*exp(-dot((d+vec2(.55,.02))*vec2(.74,.87),(d+vec2(.55,.02))*vec2(.74,.87)))*m(101.,133.,f);
  float earX=(f-85.)*29.;
  vec2 ea=(screen+vec2(earX,0.))/vec2(464.,191.);
- c=mix(c,sampleAt(temple,ea),(1.-m(.68,1.,ea.y))*(1.-m(88.,95.,f))*m(79.,85.,f));
+ c=mix(c,sampleAt(temple,ea),(1.-m(.45,1.,ea.y))*(1.-m(88.,95.,f))*m(76.,85.,f));
+ if(f>84.&&f<112.) c=mix(skinSample,c,m(85.,111.,f));
  if(f<85.){
   float n=m(1.,53.,f);
-  vec2 q=(screen-vec2(230.,424.))/(1.+.17*n)+vec2(230.-134.*n,424.+164.*n);
-  q+=vec2(m(53.,82.,f)*502.,-m(57.,78.,f)*165.);
+  vec2 q=(screen-vec2(230.,424.))/(1.+.17*n)+vec2(230.-115.*n,424.+47.*n);
+  q+=vec2(m(40.,82.,f)*496.,-m(52.,78.,f)*169.);
   vec3 bg=sampleAt(neck,q/vec2(464.,540.));
   vec3 sky=mix(vec3(.95,.946,.917),vec3(.445,.565,.741),m(193.,442.,length(screen-vec2(231.,412.))));
-  sky=mix(sky,vec3(.891,.645,.53),m(860.,878.,screen.x+screen.y*.62+n*45.+m(52.,84.,f)*900.));
+  float bound=419.-.00146*pow(max(screen.y-382.,0.),2.)+n*142.-m(53.,84.,f)*1050.;
+  sky=mix(sky,vec3(.891,.645,.53),m(bound-8.,bound+5.,screen.x));
   sky=mix(sky,vec3(.125,.075,.069),(1.-m(140.,330.,screen.y))*m(58.,77.,f));
-  bg=mix(bg,sky,max(m(303.,323.,q.y)*(1.-m(401.,419.,q.x)),m(516.,538.,q.y)));
-  c=mix(bg,c,m(76.,85.,f));
+  bg=mix(bg,sky,m(235.,321.,q.y));
+  c=mix(bg,c,m(75.,85.,f));
  }
  if(f>760.){
   vec3 grain=sampleAt(tissue,screen/300.);
@@ -58,7 +60,7 @@ export function makePortrait(tex){
  mesh(scene,surface,skin);
  return {scene,camera,update(f,anchor){
    uni.f.value=f;uni.roller.value.set(...anchor);
-   const [x,y,z,turn]=keys(f,[[0,232,424,1,0],[77,232,424,1,0],[85,91,525,1.8,-10],[96,160,511,2.1,-7],[110,217,485,1.96,-5],[125,247,458,1.56,-3],[145,244,442,1.215,-1],[160,237,432,1.065,0],[170,232,424,1,0],[185,230,417,.98,0],[760,232,424,1,0]]);
+   const [x,y,z,turn]=keys(f,[[0,232,424,1,0],[77,232,424,1,0],[85,91,525,1.8,-10],[96,160,511,2.1,-7],[110,217,511,1.96,-5],[125,247,472,1.56,-3],[145,244,442,1.215,-1],[160,237,432,1.065,0],[170,232,424,1,0],[185,230,417,.98,0],[760,232,424,1,0]]);
    camera.far=4000;camera.updateProjectionMatrix();camera.position.set(x-232,424-y,1450/z+20);
    camera.rotation.y=turn*rad;camera.position.x+=Math.tan(turn*rad)*1450/z;
  }}
