@@ -1,0 +1,43 @@
+name: Three.js studio
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [preview, full]
+        default: preview
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          google-chrome --version
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - run: node render.js "${{ inputs.mode }}"
+      - if: inputs.mode == 'preview'
+        run: |
+          ffmpeg -loglevel error -pattern_type glob -i 'frames/*.jpg' -vf 'scale=232:424,tile=6x5' -frames:v 1 -q:v 1 sheet.jpg
+      - if: inputs.mode == 'full'
+        run: |
+          ffmpeg -loglevel error -framerate 30 -i frames/%04d.jpg -i assets/voice.m4a -map 0:v -map 1:a -vf 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p' -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:v libx264 -preset medium -crf 15 -c:a copy -movflags +faststart Dermaroller.mp4
+          ffprobe -v error -count_frames -show_streams -of json Dermaroller.mp4 > info.json
+          python -c "import json; v,a=json.load(open('info.json'))['streams'];assert (v['width'],v['height'],v['nb_read_frames'],v['avg_frame_rate'],a['codec_name'])==(464,848,'866','30/1','aac')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.mode }}
+          retention-days: 7
+          path: |
+            sheet.jpg
+            frames/*.jpg
+            Dermaroller.mp4
+            info.json

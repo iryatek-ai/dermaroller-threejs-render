@@ -1,0 +1,14 @@
+{
+  "name": "dermaroller",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.js",
+    "preview": "node render.js preview",
+    "render": "node render.js full"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "playwright-core": "1.55.0"
+  }
+}
